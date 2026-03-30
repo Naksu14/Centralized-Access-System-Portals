@@ -1,0 +1,12 @@
+{
+  "name": "launchpad-landing",
+  "private": true,
+  "scripts": {
+    "start": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
+    "start:backend": "cd backend-portal && npm run start:dev",
+    "start:frontend": "cd launchpad-portalvosi && npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}
