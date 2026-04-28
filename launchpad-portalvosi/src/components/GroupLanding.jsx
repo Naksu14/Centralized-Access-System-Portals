@@ -5,9 +5,11 @@ import { ArrowLeft } from 'lucide-react';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import Tooltip from '@mui/material/Tooltip';
+import { KeyRound } from 'lucide-react';
 import PortalCard from './CardSystem';
 import EditSystemModal from './EditSystemModal';
 import DeleteSystemModal from './DeleteSystemModal';
+import SystemCredentialModal from './SystemCredentialModal';
 import ThemeToggle from './ThemeToggle.jsx';
 import launchpadLogo from '../assets/lplogo.png';
 import heroBg from '../assets/launchpad.png';
@@ -24,6 +26,7 @@ function GroupLanding() {
   const group = groups.find((g) => g.group_url === groupUrl);
   const [isEditSystemOpen, setIsEditSystemOpen] = useState(false);
   const [isDeleteSystemOpen, setIsDeleteSystemOpen] = useState(false);
+  const [isCredentialModalOpen, setIsCredentialModalOpen] = useState(false);
   const [selectedSystem, setSelectedSystem] = useState(null);
 
   if (!group) {
@@ -89,6 +92,18 @@ function GroupLanding() {
                       <EditOutlinedIcon sx={{ fontSize: 20 }} />
                     </button>
                   </Tooltip>
+                  <Tooltip title="Manage credentials" arrow>
+                    <button
+                      onClick={() => { setSelectedSystem(system); setIsCredentialModalOpen(true); }}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-colors ${
+                        isDark
+                          ? 'bg-[#0b0b0b]/60 text-white hover:bg-[#1a1a1a]/80'
+                          : 'bg-white/90 text-black border border-black/10 hover:bg-white'
+                      }`}
+                    >
+                      <KeyRound size={18} />
+                    </button>
+                  </Tooltip>
                   <Tooltip title="Delete system" arrow>
                     <button
                       onClick={() => { setSelectedSystem(system); setIsDeleteSystemOpen(true); }}
@@ -138,6 +153,14 @@ function GroupLanding() {
         isOpen={isDeleteSystemOpen}
         onClose={() => {
           setIsDeleteSystemOpen(false);
+          setSelectedSystem(null);
+        }}
+        system={selectedSystem}
+      />
+      <SystemCredentialModal
+        isOpen={isCredentialModalOpen}
+        onClose={() => {
+          setIsCredentialModalOpen(false);
           setSelectedSystem(null);
         }}
         system={selectedSystem}

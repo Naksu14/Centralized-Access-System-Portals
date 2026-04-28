@@ -13,8 +13,13 @@ export function AuthProvider({ children }) {
   });
   const [isAdmin, setIsAdmin] = useState(() => {
     try {
-      const raw = localStorage.getItem('isAdmin');
       const storedToken = localStorage.getItem('accessToken') || '';
+      const rawUser = localStorage.getItem('authUser');
+      if (rawUser && storedToken) {
+        const parsedUser = JSON.parse(rawUser);
+        return parsedUser?.role === 'admin';
+      }
+      const raw = localStorage.getItem('isAdmin');
       return raw === 'true' && Boolean(storedToken);
     } catch (e) {
       return false;
@@ -36,15 +41,12 @@ export function AuthProvider({ children }) {
   }, [isAdmin]);
 
   useEffect(() => {
-    // Keep UI auth state aligned with token presence.
-    if (token && !isAdmin) {
-      setIsAdmin(true);
+    if (!token) {
+      setIsAdmin(false);
       return;
     }
-    if (!token && isAdmin) {
-      setIsAdmin(false);
-    }
-  }, [token, isAdmin]);
+    setIsAdmin(user?.role === 'admin');
+  }, [token, user]);
 
   useEffect(() => {
     try {
@@ -68,7 +70,7 @@ export function AuthProvider({ children }) {
   }, [user]);
 
   function login(accessToken, loginUser) {
-    setIsAdmin(true);
+    setIsAdmin(loginUser?.role === 'admin');
     setToken(accessToken || '');
     setUser(loginUser || null);
   }

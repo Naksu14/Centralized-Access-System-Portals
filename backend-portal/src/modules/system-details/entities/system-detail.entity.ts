@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { SystemCredential } from './system-credential.entity';
 
 @Entity('system_details')
 export class SystemDetail {
@@ -19,6 +20,9 @@ export class SystemDetail {
 
 	@Column({ type: 'varchar', length: 500, nullable: true })
 	logo: string;
+
+	@OneToMany(() => SystemCredential, (credential) => credential.systemDetail)
+	credentials?: SystemCredential[];
 
 	@CreateDateColumn()
 	createdAt: Date;

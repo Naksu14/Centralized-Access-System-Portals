@@ -1,11 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt';
+import { PortalUserService } from '../portal-user/portal-user.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private jwtService: JwtService) {}
+  constructor(
+    private jwtService: JwtService,
+    private readonly portalUserService: PortalUserService,
+  ) {}
 
   async hashPassword(password: string): Promise<string> {
     const saltRounds = 10;
@@ -17,17 +21,10 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-    // In a real application, you would:
-    // 1. Validate the user against your database
-    // 2. Check password hash
-    // 3. Then generate token
-
-    // Mock user validation
-    const user = {
-      userId: 1,
-      username: loginDto.username,
-      role: 'admin',
-    };
+    const user = await this.validateUser(loginDto.username, loginDto.password);
+    if (!user) {
+      throw new UnauthorizedException('Invalid username or password');
+    }
 
     const payload = {
       sub: user.userId,
@@ -42,20 +39,20 @@ export class AuthService {
   }
 
   async validateUser(username: string, password: string) {
-    // This should be implemented with database lookup
-    // and password hash comparison
-    if (username === 'admin') {
-      const hashedPassword = await this.hashPassword(password);
-      // In production, you would compare against stored hash
-      const isPasswordValid = await this.comparePassword(password, hashedPassword);
-      if (isPasswordValid) {
-        return {
-          userId: 1,
-          username: 'admin',
-          role: 'admin',
-        };
-      }
+    const portalUser = await this.portalUserService.findByUsername(username);
+    if (!portalUser) {
+      return null;
     }
-    return null;
+
+    const isPasswordValid = await this.comparePassword(password, portalUser.password);
+    if (!isPasswordValid) {
+      return null;
+    }
+
+    return {
+      userId: portalUser.user_id,
+      username: portalUser.username,
+      role: portalUser.role,
+    };
   }
 }

@@ -8,7 +8,7 @@ export class PortalUser {
   @Column({ type: 'varchar', length: 255 })
   username: string;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ type: 'varchar', length: 255, select: false })
   password: string;
 
   @Column({ type: 'enum', enum: ['admin', 'user'], default: 'user' })
